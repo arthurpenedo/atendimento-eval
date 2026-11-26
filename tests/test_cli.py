@@ -56,6 +56,23 @@ def test_comparar_sem_regressao_sai_com_zero(tmp_path, capsys):
     assert "Sem regressões." in capsys.readouterr().out
 
 
+def test_comparar_com_arquivo_ausente_pasta_ou_json_ruim_da_erro_claro(tmp_path, capsys):
+    v1 = tmp_path / "v1.json"
+    cli.main(["avaliar", str(DADOS / "conversas_v1.jsonl"), "--saida", str(v1)])
+    capsys.readouterr()
+    assert cli.main(["comparar", str(tmp_path / "x.json"), str(v1)]) == 2
+    assert "arquivo não encontrado" in capsys.readouterr().err
+    assert cli.main(["comparar", str(v1), str(tmp_path)]) == 2
+    assert "arquivo não encontrado" in capsys.readouterr().err
+    ruim = tmp_path / "ruim.json"
+    ruim.write_text("{nao eh json", encoding="utf-8")
+    assert cli.main(["comparar", str(v1), str(ruim)]) == 2
+    assert "entrada inválida" in capsys.readouterr().err
+    ruim.write_text("{}", encoding="utf-8")
+    assert cli.main(["comparar", str(ruim), str(v1)]) == 2
+    assert 'não tem o campo "resumo"' in capsys.readouterr().err
+
+
 def test_comparar_com_regressao_sai_com_um(tmp_path, capsys):
     v1, v2 = tmp_path / "v1.json", tmp_path / "v2.json"
     cli.main(["avaliar", str(DADOS / "conversas_v1.jsonl"), "--saida", str(v1)])

@@ -95,8 +95,14 @@ def main(argv: list[str] | None = None) -> int:
             print(f"Relatório salvo em {args.html}")
         return 0
 
-    before = json.loads(args.antes.read_text(encoding="utf-8"))["resumo"]
-    after = json.loads(args.depois.read_text(encoding="utf-8"))["resumo"]
+    for caminho in (args.antes, args.depois):
+        if not caminho.is_file():
+            return _erro(f"arquivo não encontrado: {caminho}")
+    try:
+        before = _ler_resumo(args.antes)
+        after = _ler_resumo(args.depois)
+    except (OSError, ValueError) as e:
+        return _erro(f"entrada inválida: {e}")
     diff = compare(before, after)
     print(f"\nVariação da nota média: {diff['delta_nota_media']:+.1%}")
     for crit, delta in diff["delta_por_criterio"].items():
