@@ -18,6 +18,37 @@ def test_avaliar_salva_json_e_html_com_base(tmp_path, capsys):
     assert set(json.loads(v1.read_text(encoding="utf-8"))) == {"resumo", "resultados"}
 
 
+def test_avaliar_com_arquivo_ausente_ou_pasta_da_erro_claro(tmp_path, capsys):
+    assert cli.main(["avaliar", str(tmp_path / "nao-existe.jsonl")]) == 2
+    assert "arquivo não encontrado" in capsys.readouterr().err
+    assert cli.main(["avaliar", str(tmp_path)]) == 2
+    assert capsys.readouterr().out == ""
+    conv = str(DADOS / "conversas_v1.jsonl")
+    assert cli.main(["avaliar", conv, "--rubrica", str(tmp_path / "x.json")]) == 2
+    assert "--rubrica: arquivo não encontrado" in capsys.readouterr().err
+    assert cli.main(["avaliar", conv, "--base", str(tmp_path / "x.json")]) == 2
+    assert "--base: arquivo não encontrado" in capsys.readouterr().err
+
+
+def test_avaliar_com_saida_ou_html_em_pasta_da_erro_claro(tmp_path, capsys):
+    conv = str(DADOS / "conversas_v1.jsonl")
+    for opcao in ("--saida", "--html"):
+        assert cli.main(["avaliar", conv, opcao, str(tmp_path)]) == 2
+        assert f"{opcao} precisa ser um arquivo" in capsys.readouterr().err
+
+
+def test_avaliar_com_json_quebrado_ou_base_sem_resumo_da_erro_claro(tmp_path, capsys):
+    ruim = tmp_path / "ruim.jsonl"
+    ruim.write_text("{nao eh json", encoding="utf-8")
+    assert cli.main(["avaliar", str(ruim)]) == 2
+    assert "entrada inválida" in capsys.readouterr().err
+    base = tmp_path / "base.json"
+    base.write_text("{}", encoding="utf-8")
+    conv = str(DADOS / "conversas_v1.jsonl")
+    assert cli.main(["avaliar", conv, "--base", str(base)]) == 2
+    assert 'não tem o campo "resumo"' in capsys.readouterr().err
+
+
 def test_comparar_sem_regressao_sai_com_zero(tmp_path, capsys):
     v1 = tmp_path / "v1.json"
     cli.main(["avaliar", str(DADOS / "conversas_v1.jsonl"), "--saida", str(v1)])

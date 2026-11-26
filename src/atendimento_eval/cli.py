@@ -30,6 +30,19 @@ def _print_summary(summary: dict) -> None:
         print(f"Evidências do juiz que não aparecem na conversa: {ev['fora_da_conversa']} de {ev['citadas']}")
 
 
+def _erro(msg: str) -> int:
+    print(msg, file=sys.stderr)
+    return 2
+
+
+def _ler_resumo(caminho: Path) -> dict:
+    """O campo "resumo" de um JSON salvo com --saida."""
+    dados = json.loads(caminho.read_text(encoding="utf-8"))
+    if not isinstance(dados, dict) or "resumo" not in dados:
+        raise ValueError(f'{caminho} não tem o campo "resumo" (use um arquivo salvo com --saida)')
+    return dados["resumo"]
+
+
 def main(argv: list[str] | None = None) -> int:
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
@@ -52,13 +65,23 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
 
     if args.cmd == "avaliar":
-        criteria = load_rubric(args.rubrica)
+        for opcao, caminho in (("conversas", args.conversas), ("--rubrica", args.rubrica), ("--base", args.base)):
+            if caminho and not caminho.is_file():
+                return _erro(f"{opcao}: arquivo não encontrado: {caminho}")
+        for opcao, caminho in (("--saida", args.saida), ("--html", args.html)):
+            if caminho and (caminho.is_dir() or any(q.is_file() for q in caminho.parents)):
+                return _erro(f"{opcao} precisa ser um arquivo num caminho válido: {caminho}")
+        try:
+            criteria = load_rubric(args.rubrica)
+            conversations = load_conversations(args.conversas)
+            base = _ler_resumo(args.base) if args.base else None
+        except (OSError, ValueError, KeyError) as e:
+            return _erro(f"entrada inválida: {e}")
         judge = None
         if args.juiz:
             from .judge import ClaudeJudge, OllamaJudge
 
             judge = OllamaJudge() if args.juiz == "ollama" else ClaudeJudge()
-        conversations = load_conversations(args.conversas)
         results = evaluate_all(conversations, criteria, judge)
         summary = summarize(results)
         _print_summary(summary)
@@ -68,7 +91,6 @@ def main(argv: list[str] | None = None) -> int:
                 "resultados": [r.model_dump() for r in results],
             }, ensure_ascii=False, indent=2), encoding="utf-8")
         if args.html:
-            base = json.loads(args.base.read_text(encoding="utf-8"))["resumo"] if args.base else None
             args.html.write_text(render_html(summary, results, conversations, base), encoding="utf-8")
             print(f"Relatório salvo em {args.html}")
         return 0
