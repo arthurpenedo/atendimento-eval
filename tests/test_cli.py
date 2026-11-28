@@ -49,6 +49,15 @@ def test_avaliar_com_json_quebrado_ou_base_sem_resumo_da_erro_claro(tmp_path, ca
     assert 'não tem o campo "resumo"' in capsys.readouterr().err
 
 
+def test_json_muito_aninhado_em_avaliar_e_comparar_da_erro_claro(tmp_path, capsys):
+    fundo = tmp_path / "fundo.json"
+    fundo.write_text("[" * 5000, encoding="utf-8")
+    assert cli.main(["avaliar", str(fundo)]) == 2
+    assert "entrada inválida" in capsys.readouterr().err
+    assert cli.main(["comparar", str(fundo), str(fundo)]) == 2
+    assert "entrada inválida" in capsys.readouterr().err
+
+
 def test_comparar_sem_regressao_sai_com_zero(tmp_path, capsys):
     v1 = tmp_path / "v1.json"
     cli.main(["avaliar", str(DADOS / "conversas_v1.jsonl"), "--saida", str(v1)])

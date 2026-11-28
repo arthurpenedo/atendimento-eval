@@ -75,7 +75,7 @@ def main(argv: list[str] | None = None) -> int:
             criteria = load_rubric(args.rubrica)
             conversations = load_conversations(args.conversas)
             base = _ler_resumo(args.base) if args.base else None
-        except (OSError, ValueError, KeyError) as e:
+        except (OSError, ValueError, KeyError, RecursionError) as e:
             return _erro(f"entrada inválida: {e}")
         judge = None
         if args.juiz:
@@ -101,7 +101,7 @@ def main(argv: list[str] | None = None) -> int:
     try:
         before = _ler_resumo(args.antes)
         after = _ler_resumo(args.depois)
-    except (OSError, ValueError) as e:
+    except (OSError, ValueError, RecursionError) as e:
         return _erro(f"entrada inválida: {e}")
     diff = compare(before, after)
     print(f"\nVariação da nota média: {diff['delta_nota_media']:+.1%}")
