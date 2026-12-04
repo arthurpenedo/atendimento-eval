@@ -37,6 +37,13 @@ def test_avaliar_com_saida_ou_html_em_pasta_da_erro_claro(tmp_path, capsys):
         assert f"{opcao} precisa ser um arquivo" in capsys.readouterr().err
 
 
+def test_avaliar_cria_a_pasta_de_saida_e_do_html(tmp_path):
+    saida, html = tmp_path / "res" / "v1.json", tmp_path / "rel" / "novo" / "r.html"
+    assert cli.main(["avaliar", str(DADOS / "conversas_v1.jsonl"), "--saida", str(saida),
+                     "--html", str(html)]) == 0
+    assert saida.is_file() and html.is_file()
+
+
 def test_avaliar_com_json_quebrado_ou_base_sem_resumo_da_erro_claro(tmp_path, capsys):
     ruim = tmp_path / "ruim.jsonl"
     ruim.write_text("{nao eh json", encoding="utf-8")

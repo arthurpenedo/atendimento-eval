@@ -86,11 +86,13 @@ def main(argv: list[str] | None = None) -> int:
         summary = summarize(results)
         _print_summary(summary)
         if args.saida:
+            args.saida.parent.mkdir(parents=True, exist_ok=True)  # `--saida resultados/a.json` sem a pasta
             args.saida.write_text(json.dumps({
                 "resumo": summary,
                 "resultados": [r.model_dump() for r in results],
             }, ensure_ascii=False, indent=2), encoding="utf-8")
         if args.html:
+            args.html.parent.mkdir(parents=True, exist_ok=True)
             args.html.write_text(render_html(summary, results, conversations, base), encoding="utf-8")
             print(f"Relatório salvo em {args.html}")
         return 0
