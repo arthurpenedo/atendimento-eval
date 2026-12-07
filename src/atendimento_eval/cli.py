@@ -40,7 +40,11 @@ def _ler_resumo(caminho: Path) -> dict:
     dados = json.loads(caminho.read_text(encoding="utf-8"))
     if not isinstance(dados, dict) or "resumo" not in dados:
         raise ValueError(f'{caminho} não tem o campo "resumo" (use um arquivo salvo com --saida)')
-    return dados["resumo"]
+    resumo = dados["resumo"]
+    faltam = [k for k in ("nota_media", "aprovacao_por_criterio") if not isinstance(resumo, dict) or k not in resumo]
+    if faltam:
+        raise ValueError(f'{caminho}: o "resumo" não tem {", ".join(faltam)} (use um arquivo salvo com --saida)')
+    return resumo
 
 
 def main(argv: list[str] | None = None) -> int:

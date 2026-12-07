@@ -113,3 +113,14 @@ def test_juiz_ollama_usa_a_classe_aberta(monkeypatch, tmp_path):
                                                        "aprovacao_por_criterio": {}, "piores": []})
     assert cli.main(["avaliar", str(DADOS / "conversas_v1.jsonl"), "--juiz", "ollama"]) == 0
     assert criados == ["ollama"]
+
+
+def test_comparar_com_resumo_incompleto_da_erro_claro(tmp_path, capsys):
+    vazio = tmp_path / "vazio.json"
+    vazio.write_text(json.dumps({"resumo": {}}), encoding="utf-8")
+    texto = tmp_path / "texto.json"
+    texto.write_text(json.dumps({"resumo": "x"}), encoding="utf-8")
+    assert cli.main(["comparar", str(vazio), str(vazio)]) == 2
+    assert "nota_media" in capsys.readouterr().err
+    assert cli.main(["comparar", str(texto), str(vazio)]) == 2
+    assert "entrada inválida" in capsys.readouterr().err
