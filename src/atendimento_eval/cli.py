@@ -44,6 +44,11 @@ def _ler_resumo(caminho: Path) -> dict:
     faltam = [k for k in ("nota_media", "aprovacao_por_criterio") if not isinstance(resumo, dict) or k not in resumo]
     if faltam:
         raise ValueError(f'{caminho}: o "resumo" não tem {", ".join(faltam)} (use um arquivo salvo com --saida)')
+    nota, criterios = resumo["nota_media"], resumo["aprovacao_por_criterio"]
+    numeros = all(isinstance(v, (int, float)) and not isinstance(v, bool) for v in [nota, *criterios.values()]) \
+        if isinstance(criterios, dict) else False
+    if not numeros:
+        raise ValueError(f'{caminho}: "nota_media" deve ser número e "aprovacao_por_criterio" um mapa de números')
     return resumo
 
 

@@ -89,6 +89,20 @@ def test_comparar_com_arquivo_ausente_pasta_ou_json_ruim_da_erro_claro(tmp_path,
     assert 'não tem o campo "resumo"' in capsys.readouterr().err
 
 
+def test_comparar_com_resumo_de_tipo_errado_da_erro_claro_sem_traceback(tmp_path, capsys):
+    v1 = tmp_path / "v1.json"
+    cli.main(["avaliar", str(DADOS / "conversas_v1.jsonl"), "--saida", str(v1)])
+    capsys.readouterr()
+    ruim = tmp_path / "ruim.json"
+    for resumo in ('{"nota_media": "alta", "aprovacao_por_criterio": {"a": 1.0}}',
+                   '{"nota_media": 4.0, "aprovacao_por_criterio": [1, 2]}',
+                   '{"nota_media": 4.0, "aprovacao_por_criterio": {"a": "x"}}',
+                   '{"nota_media": true, "aprovacao_por_criterio": {}}'):
+        ruim.write_text('{"resumo": ' + resumo + "}", encoding="utf-8")
+        assert cli.main(["comparar", str(v1), str(ruim)]) == 2
+        assert "deve ser número" in capsys.readouterr().err
+
+
 def test_comparar_com_regressao_sai_com_um(tmp_path, capsys):
     v1, v2 = tmp_path / "v1.json", tmp_path / "v2.json"
     cli.main(["avaliar", str(DADOS / "conversas_v1.jsonl"), "--saida", str(v1)])
