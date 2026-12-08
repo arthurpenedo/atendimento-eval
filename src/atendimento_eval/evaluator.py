@@ -15,6 +15,10 @@ def load_rubric(path: str | Path) -> list[Criterion]:
     if not isinstance(data, dict) or not isinstance(data.get("criterios"), list) or not data["criterios"]:
         raise ValueError(f"Rubrica {path} sem a lista 'criterios' (ou vazia)")
     criteria = [Criterion(**c) for c in data["criterios"]]
+    ids = [c.id for c in criteria]
+    duplicados = sorted({i for i in ids if ids.count(i) > 1})
+    if duplicados:
+        raise ValueError(f"Critérios com id repetido na rubrica: {duplicados}")
     unknown = [c.id for c in criteria if c.tipo == "deterministico" and c.id not in CHECKS]
     if unknown:
         raise ValueError(f"Critérios determinísticos sem checagem implementada: {unknown}")

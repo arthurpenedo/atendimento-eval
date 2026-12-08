@@ -134,3 +134,11 @@ def test_rubrica_sem_criterios_levanta_valueerror(tmp_path, conteudo):
     arq.write_text(conteudo, encoding="utf-8")
     with pytest.raises(ValueError, match="sem a lista 'criterios'"):
         load_rubric(arq)
+
+
+def test_rubrica_com_id_repetido_levanta_valueerror(tmp_path):
+    arq = tmp_path / "rubrica.yaml"
+    item = "  - {id: saudacao, descricao: x, tipo: deterministico}\n"
+    arq.write_text("criterios:\n" + item * 2, encoding="utf-8")
+    with pytest.raises(ValueError, match="id repetido.*saudacao"):
+        load_rubric(arq)
