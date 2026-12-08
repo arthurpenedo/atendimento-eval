@@ -12,6 +12,8 @@ from .models import Conversation, ConversationResult, Criterion, CriterionResult
 
 def load_rubric(path: str | Path) -> list[Criterion]:
     data = yaml.safe_load(Path(path).read_text(encoding="utf-8"))
+    if not isinstance(data, dict) or not isinstance(data.get("criterios"), list) or not data["criterios"]:
+        raise ValueError(f"Rubrica {path} sem a lista 'criterios' (ou vazia)")
     criteria = [Criterion(**c) for c in data["criterios"]]
     unknown = [c.id for c in criteria if c.tipo == "deterministico" and c.id not in CHECKS]
     if unknown:

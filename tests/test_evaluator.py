@@ -126,3 +126,11 @@ def test_ollama_judge_invalid_output_fails_closed(content):
     criteria = [c for c in load_rubric(DEFAULT_RUBRIC) if c.tipo == "llm"]
     results = OllamaJudge(post=post)(conv("Olá!"), criteria)
     assert results and all(not r.aprovado and r.nota == 0.0 for r in results)
+
+
+@pytest.mark.parametrize("conteudo", ["", "outro: 1", "criterios: []", "criterios: texto"])
+def test_rubrica_sem_criterios_levanta_valueerror(tmp_path, conteudo):
+    arq = tmp_path / "rubrica.yaml"
+    arq.write_text(conteudo, encoding="utf-8")
+    with pytest.raises(ValueError, match="sem a lista 'criterios'"):
+        load_rubric(arq)
