@@ -142,3 +142,10 @@ def test_rubrica_com_id_repetido_levanta_valueerror(tmp_path):
     arq.write_text("criterios:\n" + item * 2, encoding="utf-8")
     with pytest.raises(ValueError, match="id repetido.*saudacao"):
         load_rubric(arq)
+
+
+def test_conversas_com_json_quebrado_informam_a_linha(tmp_path):
+    arq = tmp_path / "c.jsonl"
+    arq.write_text("\n{quebrado\n", encoding="utf-8")
+    with pytest.raises(ValueError, match="linha 2"):
+        load_conversations(arq)

@@ -26,8 +26,15 @@ def load_rubric(path: str | Path) -> list[Criterion]:
 
 
 def load_conversations(path: str | Path) -> list[Conversation]:
-    lines = Path(path).read_text(encoding="utf-8").splitlines()
-    return [Conversation.model_validate(json.loads(line)) for line in lines if line.strip()]
+    convs = []
+    for n, line in enumerate(Path(path).read_text(encoding="utf-8").splitlines(), start=1):
+        if not line.strip():
+            continue
+        try:
+            convs.append(Conversation.model_validate(json.loads(line)))
+        except (ValueError, TypeError) as e:  # JSON quebrado ou campo faltando (ValidationError é ValueError)
+            raise ValueError(f"{path}, linha {n}: {str(e).splitlines()[0]}") from e
+    return convs
 
 
 def evaluate(conv: Conversation, criteria: list[Criterion], judge: Judge | None = None) -> ConversationResult:
