@@ -149,3 +149,15 @@ def test_conversas_com_json_quebrado_informam_a_linha(tmp_path):
     arq.write_text("\n{quebrado\n", encoding="utf-8")
     with pytest.raises(ValueError, match="linha 2"):
         load_conversations(arq)
+
+
+def test_rubrica_e_conversas_salvas_com_bom_sao_lidas(tmp_path):
+    """Bloco de Notas e `>` do PowerShell 5.1 gravam BOM; antes a primeira linha virava erro de JSON/YAML."""
+    from atendimento_eval.evaluator import load_conversations, load_rubric
+
+    rubrica = tmp_path / "r.yaml"
+    rubrica.write_bytes(b"\xef\xbb\xbfcriterios:\n  - id: saudacao\n    descricao: cumprimenta\n    tipo: deterministico\n")
+    conversas = tmp_path / "c.jsonl"
+    conversas.write_bytes(b"\xef\xbb\xbf" + json.dumps({"id": "1", "turns": [{"role": "cliente", "text": "oi"}]}).encode())
+    assert [c.id for c in load_rubric(rubrica)] == ["saudacao"]
+    assert len(load_conversations(conversas)) == 1
