@@ -37,7 +37,7 @@ def _erro(msg: str) -> int:
 
 def _ler_resumo(caminho: Path) -> dict:
     """O campo "resumo" de um JSON salvo com --saida."""
-    dados = json.loads(caminho.read_text(encoding="utf-8"))
+    dados = json.loads(caminho.read_text(encoding="utf-8-sig"))
     if not isinstance(dados, dict) or "resumo" not in dados:
         raise ValueError(f'{caminho} não tem o campo "resumo" (use um arquivo salvo com --saida)')
     resumo = dados["resumo"]

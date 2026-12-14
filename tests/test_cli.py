@@ -138,3 +138,10 @@ def test_comparar_com_resumo_incompleto_da_erro_claro(tmp_path, capsys):
     assert "nota_media" in capsys.readouterr().err
     assert cli.main(["comparar", str(texto), str(vazio)]) == 2
     assert "entrada inválida" in capsys.readouterr().err
+
+
+def test_resumo_base_salvo_com_bom_e_lido(tmp_path):
+    arq = tmp_path / "base.json"
+    resumo = {"nota_media": 0.8, "aprovacao_por_criterio": {"saudacao": 1.0}}
+    arq.write_bytes(b"\xef\xbb\xbf" + json.dumps({"resumo": resumo}).encode())
+    assert cli._ler_resumo(arq)["nota_media"] == 0.8
