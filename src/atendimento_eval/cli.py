@@ -10,6 +10,7 @@ import json
 import sys
 from pathlib import Path
 
+from . import __version__
 from .evaluator import compare, evaluate_all, load_conversations, load_rubric, summarize
 from .report import render_html
 
@@ -56,6 +57,7 @@ def main(argv: list[str] | None = None) -> int:
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
     parser = argparse.ArgumentParser(prog="atendimento-eval")
+    parser.add_argument("--version", action="version", version=f"atendimento-eval {__version__}")
     sub = parser.add_subparsers(dest="cmd", required=True)
 
     p_eval = sub.add_parser("avaliar", help="avalia um arquivo JSONL de conversas")
