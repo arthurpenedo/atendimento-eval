@@ -126,6 +126,8 @@ rubrica.yaml ────►              └──► judge.py (Claude, JSON Sc
 
 ## Como rodar
 
+Para ver a versão instalada: `atendimento-eval --version`.
+
 ```bash
 git clone https://github.com/arthurpenedo/atendimento-eval && cd atendimento-eval
 pip install -e ".[dev]"
